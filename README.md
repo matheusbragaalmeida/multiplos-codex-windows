@@ -4,7 +4,20 @@ Abra duas ou mais contas do Codex Desktop no mesmo usuário do Windows. Cada per
 
 **Projeto independente e experimental.** O funcionamento depende de como o aplicativo interpreta `CODEX_HOME` e `--user-data-dir`. Uma atualização pode mudar esse comportamento. Confirme a conta exibida em cada janela antes de começar a trabalhar.
 
-## Comece em três passos
+## Abra o painel
+
+Com o Codex da Microsoft Store instalado, [baixe o projeto em ZIP](https://github.com/matheusbragaalmeida/multiplos-codex-windows/archive/refs/heads/main.zip), extraia a pasta inteira e revise os scripts. Dê dois cliques em **Abrir.cmd**. Se a política do Windows bloquear scripts baixados, prefira clonar o repositório com Git e respeite as políticas da sua organização.
+
+![Painel de perfis e histórico com conversas fictícias](painel.png)
+
+1. Selecione **Principal** para consultar o perfil padrão. Para criar outro, digite um nome em **Novo perfil**, clique em **Criar e abrir** e faça login no aplicativo. O painel cria um atalho para esse perfil.
+2. Clique em um perfil e use **Abrir Codex** para iniciar o aplicativo. Os nomes são identificadores locais, não endereços de e-mail. A autenticação e a saída da conta acontecem no Codex.
+3. Escolha **Conversas do perfil** ou uma **Cópia** datada. Se não houver registros no perfil, o painel exibe a cópia mais recente disponível. A busca filtra títulos na origem selecionada. Use **Atualizar** para reler os dados.
+4. Selecione uma conversa para ler o texto e use **Salvar conversa em Markdown** para guardar um arquivo. As cópias ficam separadas da barra lateral do Codex.
+
+O painel usa Windows PowerShell 5.1 e WPF. Para consultar o banco local, ele procura o Node.js do runtime do Codex e depois o Node.js no PATH. Recomenda-se a versão 24. Cópias em Markdown podem ser lidas sem Node.js. O painel não lê senhas nem envia conversas ao GitHub.
+
+## Alternativa pelo terminal
 
 1. Instale o Codex pela Microsoft Store e entre normalmente na primeira conta.
 2. Clone este repositório e abra o Windows PowerShell na pasta do projeto. Revise o script antes de executá-lo.
@@ -64,7 +77,9 @@ Os arquivos contêm texto privado. Guarde-os fora do repositório e trate o cont
 
 ## Testes e compatibilidade
 
-Execute `node .\Teste.cjs` para testar o exportador com um banco temporário e mensagens fictícias. Os testes verificam duplicatas, registros internos, caminhos fora da pasta de sessões e proteção contra sobrescrita.
+Execute `node .\Teste.cjs` para testar a consulta e o exportador com um banco temporário e mensagens fictícias. Os testes verificam duplicatas, registros internos, caminhos fora da pasta de sessões e proteção contra sobrescrita.
+
+Para testar a troca de perfis, a busca e a leitura sem abrir a janela, execute `powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File .\Painel.ps1 -Testar`. Esse diagnóstico usa dados locais e imprime contagens, sem exibir as mensagens.
 
 O diagnóstico e a exportação foram verificados no Windows com o pacote OpenAI.Codex 26.1215.8310.0 e Node.js 24. A instalação pode mudar de estrutura em outras versões.
 

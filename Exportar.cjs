@@ -26,6 +26,13 @@ function mensagens(raw) {
   return saida;
 }
 
+function lerSessao(raiz, caminho) {
+  const arquivo = fs.realpathSync(caminho);
+  const rel = path.relative(path.toNamespacedPath(raiz),path.toNamespacedPath(arquivo)).split(path.sep);
+  if (!['sessions','archived_sessions'].includes(rel[0]) || path.extname(arquivo) !== '.jsonl') throw Error('Arquivo fora das sessões');
+  return mensagens(fs.readFileSync(arquivo,'utf8'));
+}
+
 function exportar(origem, destino) {
   const raiz = fs.realpathSync(origem);
   const db = new DatabaseSync(path.join(raiz,'state_5.sqlite'), {readOnly:true});
@@ -35,10 +42,7 @@ function exportar(origem, destino) {
     const indice = ['# Conversas do Codex', '', 'Cópia local em ' + new Date().toLocaleString('pt-BR') + '. Apenas texto. Revise antes de compartilhar.', ''];
     let total = 0;
     for (const [i, linha] of dados.entries()) {
-      const arquivo = fs.realpathSync(linha.rollout_path);
-      const rel = path.relative(path.toNamespacedPath(raiz),path.toNamespacedPath(arquivo)).split(path.sep);
-      if (!['sessions','archived_sessions'].includes(rel[0]) || path.extname(arquivo) !== '.jsonl') throw Error('Arquivo fora das sessões');
-      const lista = mensagens(fs.readFileSync(arquivo,'utf8'));
+      const lista = lerSessao(raiz, linha.rollout_path);
       const nome = 'conversa-' + String(i+1).padStart(3,'0') + '.md';
       const titulo = (linha.title || nome).replace(/[\r\n\[\]<>]/g,' ').slice(0,150);
       const status = linha.archived ? 'Arquivada' : 'Ativa';
@@ -58,4 +62,4 @@ if (require.main === module) {
   if (!fs.existsSync(path.join(pasta,'codex-home'))) throw Error('Perfil não encontrado');
   exportar(path.join(process.env.USERPROFILE,'.codex'),path.join(pasta,'Historico-'+Date.now()));
 }
-module.exports = {mensagens,exportar};
+module.exports = {mensagens,exportar,lerSessao};

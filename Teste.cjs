@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { exportar } = require('./Exportar.cjs');
+const { consultar } = require('./Historico.cjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'teste-perfis-'));
 try {
   const pasta = path.join(tmp,'sessions');
@@ -31,6 +32,12 @@ try {
   const fora = path.join(tmp,'fora.jsonl');
   fs.writeFileSync(fora,'');
   inserir.run(fora,'Fora',0,'vscode',3);
+  db.exec('ALTER TABLE threads ADD COLUMN id TEXT');
+  db.exec("UPDATE threads SET id=title");
+  assert.equal(consultar(tmp).length,2);
+  assert.match(consultar(tmp,'Teste'),/Resposta/);
+  assert.throws(()=>consultar(tmp,'Auxiliar'),/não encontrada/);
+  assert.throws(()=>consultar(tmp,'Fora'),/fora das sessões/);
   db.close();
   assert.throws(()=>exportar(tmp,path.join(tmp,'outra')), /fora das sessões/);
   console.log('Testes concluídos.');
