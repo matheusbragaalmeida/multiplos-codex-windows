@@ -1,0 +1,7 @@
+*
+!/.gitignore
+!/README.md
+!/Perfis.ps1
+!/Exportar.cjs
+!/Teste.cjs
+!/LICENSE
