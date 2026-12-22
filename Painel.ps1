@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework
 $janela = [Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText("$PSScriptRoot\Painel.xaml"))
-foreach ($controle in 'Perfis','Titulo','Detalhe','Nome','Criar','Abrir','Atualizar','Fonte','Lista','Busca','Estado','Assunto','Texto','Salvar') {
+foreach ($controle in 'Perfis','Titulo','Detalhe','Nome','Criar','Abrir','Atualizar','Fonte','Lista','Busca','Estado','Assunto','Texto','Salvar','Handoff') {
     Set-Variable -Name $controle -Value $janela.FindName($controle)
 }
 $base = Join-Path $HOME 'AppData\Local\CodexProfiles'
@@ -159,6 +159,16 @@ $Criar.Add_Click({
         & "$PSScriptRoot\Perfis.ps1" -Perfil $novo -Atalho
         $Nome.Clear()
         Update-Perfis $novo
+    } catch { $Estado.Text = $_.Exception.Message }
+})
+$Handoff.Add_Click({
+    try {
+        if (!$node) { throw 'Instale Node.js 24.' }
+        $origem = $Perfis.SelectedItem
+        $id = $Lista.SelectedItem.Chave
+        if ($id -notmatch '^[a-zA-Z0-9_-]+$') { $id = '' }
+        if (!$id) { $id = '-' }
+        Start-Process -FilePath $node -ArgumentList @(('"' + $PSScriptRoot + '\Handoff.cjs"'),$origem,"$id") -WorkingDirectory $PSScriptRoot
     } catch { $Estado.Text = $_.Exception.Message }
 })
 $Abrir.Add_Click({

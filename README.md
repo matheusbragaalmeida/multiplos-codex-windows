@@ -86,3 +86,13 @@ O diagnóstico e a exportação foram verificados no Windows com o pacote OpenAI
 ## Créditos
 
 A ideia de combinar duas pastas por perfil vem do [Codex Profile Launcher de phoem](https://github.com/phoem/Codex-Profile-Launcher). Esta implementação acrescenta diagnóstico local e exportação em Markdown. Projeto sem vínculo oficial com a OpenAI.
+
+## Tarefa com troca automática (experimental)
+
+Requer Node 24 e codex.exe no PATH. Entre em dois perfis ChatGPT autorizados a acessar o mesmo projeto. No painel, escolha a origem e, opcionalmente, uma conversa do histórico ativo. Pare a execução anterior. Clique em **Tarefa com troca automática**. Na janela do terminal, informe o perfil reserva, a pasta absoluta, a margem (padrão 5%) e o pedido. Confirme com s e mantenha o terminal aberto.
+
+O coordenador inicia uma nova tarefa pelo App Server com escrita no projeto e sem aprovações interativas. Não controla outras janelas. Se a cota primária ou secundária estiver baixa na partida, usa a reserva. Durante o trabalho, solicita um resumo ao receber atualização de cota baixa. Só passa para a reserva após o turno terminar com PAUSA_CODEX ou falhar com usageLimitExceeded. Há uma troca por execução. Sem evento ou confirmação, a pausa antecipada não é garantida. Confira o resultado no terminal.
+
+O arquivo estado.json em %LOCALAPPDATA%\CodexShared\<hash da pasta> guarda em texto simples a última tarefa, mensagens, caminhos e status de comandos. Pode conter dados sensíveis. Só inclua histórico autorizado para ambos os perfis. A continuação recebe até 24 mil caracteres finais de histórico e 16 mil de progresso, além do pedido. Cada execução confirmada substitui a memória anterior. O bloqueio ativo.lock vale apenas para este coordenador. Após encerramento abrupto, confira se o processo indicado e seus agentes terminaram antes de remover o bloqueio.
+
+Testes locais com node TesteHandoff.cjs simulam as cotas e a troca sem executar tarefas reais.
